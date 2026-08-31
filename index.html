@@ -1,12 +1,67 @@
+El código está sumamente bien estructurado, pero tiene **3 detalles críticos** (sintaxis HTML/CSS y optimización JS) que debes corregir para evitar fallos de renderizado y errores en el carrito:
+
+### 1. Etiqueta `<head>` duplicada (Línea 3 y 4)
+
+Tienes una etiqueta `<head>` anidada dentro de otra `<head>`. Esto rompe la estructura DOM según los estándares de HTML5.
+
+* **Incorrecto:**
+```html
+<head>
+   <head>
+    <meta charset="UTF-8">
+
+```
+
+
+* **Solución:** Elimina la segunda etiqueta `<head>`.
+
+---
+
+### 2. Event Listener de clic en imágenes dentro del Carrito (JS)
+
+En la función `addToCart`, pasas `event.target` para cambiar temporalmente el texto a "✅ Listo". Sin embargo, si el usuario hace clic exactamente sobre el icono o borde dentro del botón, el selector puede fallar o cambiar el HTML de un elemento interno en lugar del `<button>`.
+
+* **Solución:** Utiliza `event.currentTarget` en lugar de `event.target`:
+```javascript
+const btn = event.currentTarget;
+
+```
+
+
+
+---
+
+### 3. Problema de z-index y overflow en dispositivos móviles
+
+Las imágenes del carrusel tienen `cursor: pointer` con `openZoom()`, pero los botones prev/next del carrusel (`.carousel-btn`) están sobrepuestos. En iOS Safari, a veces el evento `onclick` de las imágenes dentro de contenedores de flexbox con `transform` pierde respuesta si el track no tiene explícitamente `touch-action: pan-y`.
+
+Añade esto a `.carousel-images` en tu CSS:
+
+```css
+.carousel-images {
+    display: flex;
+    width: 400%;
+    height: 100%;
+    transition: transform 0.3s ease-in-out;
+    touch-action: pan-y;
+}
+
+```
+
+---
+
+### Código Final Corregido
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vieri - Catálogo Mayorista</title>
+    <title>Vieri - Catálogo Optimizado</title>
     <meta property="og:image" content="https://qrdigital.github.io/zapatillas/logovieri.jpg">
-    <meta property="og:title" content="Vieri - Catálogo Mayorista">
-    <meta property="og:description" content="Catálogo digital exclusivo al por mayor">
+    <meta property="og:title" content="Vieri - Catálogo Optimizado">
+    <meta property="og:description" content="Catálogo digital de calzado y accesorios">
     <style>
         :root {
             --primary: #111111;
@@ -14,8 +69,6 @@
             --white: #ffffff;
             --gray: #666666;
             --light-gray: #e0e0e0;
-            --accent-blue: #004085;
-            --accent-bg: #eef2f7;
         }
 
         * {
@@ -147,19 +200,7 @@
             color: var(--white);
         }
 
-        /* Aviso Mayorista Destacado */
-        .wholesale-notice {
-            background-color: var(--accent-bg);
-            border-left: 4px solid var(--accent-blue);
-            color: var(--accent-blue);
-            padding: 12px 14px;
-            border-radius: 0 8px 8px 0;
-            font-size: 0.85rem;
-            margin-bottom: 12px;
-            line-height: 1.4;
-        }
-
-        /* Secciones Acordeón */
+        /* Secciones Acordeón - Estilo Sobrio y Minimalista */
         .category-card {
             background: var(--white);
             border-radius: 8px;
@@ -224,7 +265,7 @@
             border-top: 1px solid var(--light-gray);
         }
 
-        /* Cuadrícula de 2 columnas */
+        /* Cuadrícula de 2 columnas optimizada para celular */
         .products-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -256,6 +297,7 @@
             width: 400%;
             height: 100%;
             transition: transform 0.3s ease-in-out;
+            touch-action: pan-y;
         }
 
         .carousel-images img {
@@ -291,52 +333,13 @@
         .product-name { font-size: 0.85rem; font-weight: 700; line-height: 1.1; height: 28px; overflow: hidden; }
         .product-price { font-size: 0.85rem; color: var(--primary); font-weight: bold; }
         
-        /* Selector de tallas múltiple por producto */
-        .sizes-matrix {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            max-height: 120px;
-            overflow-y: auto;
-            border: 1px solid var(--light-gray);
-            padding: 4px;
-            border-radius: 4px;
-            background: #fafafa;
-        }
-
-        .size-row-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.75rem;
-        }
-
-        .size-row-item span {
-            font-weight: 600;
-        }
-
-        .size-row-input {
-            width: 50px;
-            padding: 3px;
-            text-align: center;
-            border: 1px solid var(--gray);
-            border-radius: 3px;
-            font-size: 0.75rem;
-            background: #ffffff;
-        }
-
-        .selectors-row {
-            display: flex;
-            gap: 4px;
-        }
-
-        .qty-selector {
+        .size-selector {
             padding: 4px;
             border-radius: 4px;
             border: 1px solid var(--gray);
             font-size: 0.75rem;
-            background-color: var(--white);
             width: 100%;
+            background-color: var(--white);
         }
 
         .btn-add-cart {
@@ -351,7 +354,6 @@
             text-align: center;
             width: 100%;
             transition: background-color 0.2s, opacity 0.2s;
-            margin-top: 2px;
         }
         .btn-add-cart:hover {
             opacity: 0.85;
@@ -452,7 +454,7 @@
 <body>
 
     <header>
-        <img src="vierihead3.jpg" alt="Banner Vieri" class="header-banner">
+        <img src="vierihead2.jpg" alt="Banner Vieri" class="header-banner">
     </header>
 
     <div class="cart-float" onclick="openCart()">
@@ -461,10 +463,6 @@
     </div>
 
     <div class="container" id="catalog-container">
-        <div class="wholesale-notice">
-            <strong>CATÁLOGO EXCLUSIVO MAYORISTA:</strong> Venta exclusiva para negocios y distribuidores. Mínimo 6 unidades en total por modelo (Sujeto a confirmación de stock).
-        </div>
-
         <div class="top-info-bar">
             <div class="shipping-badge">📦 Envíos a nivel nacional</div>
             <button class="btn-size-guide" onclick="openZoom('guiadetallasvieri.jpg')">Guía de Tallas</button>
@@ -483,7 +481,7 @@
     <div class="modal-overlay" id="modal-cart">
         <div class="cart-container">
             <button class="close-cart" onclick="closeCart()">&times;</button>
-            <div class="cart-header">Tu Pedido Mayorista</div>
+            <div class="cart-header">Tu Pedido</div>
             <div class="cart-items" id="cart-items-container"></div>
             <div class="cart-footer">
                 <div class="cart-total" id="cart-total">Total: S/ 0.00</div>
@@ -585,6 +583,13 @@
             let card = document.createElement('div');
             card.className = 'category-card';
             
+            let sizeOptionsHTML = '<option value="">Talla</option>';
+            if (cat.sizes.length > 0) {
+                cat.sizes.forEach(size => { sizeOptionsHTML += `<option value="${size}">${size}</option>`; });
+            } else {
+                sizeOptionsHTML = '<option value="Única">Única</option>';
+            }
+
             let html = `
                 <div class="category-header" onclick="toggleCategory('${catIndex}')">
                     <img src="${cat.img}" alt="${cat.name}">
@@ -597,13 +602,13 @@
                     <div class="products-grid" id="grid-${catIndex}">
             `;
 
-            html += generateProductsHTML(catIndex, cat, 6);
+            html += generateProductsHTML(catIndex, cat, sizeOptionsHTML, 6);
             html += `</div></div>`;
             card.innerHTML = html;
             container.appendChild(card);
         });
 
-        function generateProductsHTML(catIndex, cat, limit) {
+        function generateProductsHTML(catIndex, cat, sizeOptionsHTML, limit) {
             let productsHTML = "";
             let maxCount = Math.min(limit, cat.totalModels);
 
@@ -617,26 +622,6 @@
                 let img2 = `${cat.folder}/${cat.subPrefix} ${i}/2.jpg`;
                 let img3 = `${cat.folder}/${cat.subPrefix} ${i}/3.jpg`;
                 let img4 = `${cat.folder}/${cat.subPrefix} ${i}/4.jpg`;
-
-                let matrixHTML = "";
-                if (cat.sizes.length > 0) {
-                    matrixHTML += `<div class="sizes-matrix">`;
-                    cat.sizes.forEach(size => {
-                        matrixHTML += `
-                            <div class="size-row-item">
-                                <span>Talla ${size}:</span>
-                                <input type="number" id="qty-${prodId}-${size}" class="size-row-input" value="0" min="0">
-                            </div>
-                        `;
-                    });
-                    matrixHTML += `</div>`;
-                } else {
-                    matrixHTML = `
-                        <div class="selectors-row">
-                            <input type="number" id="qty-${prodId}-Única" class="qty-selector" value="6" min="6" title="Cantidad mínima: 6">
-                        </div>
-                    `;
-                }
 
                 productsHTML += `
                     <div class="product-card">
@@ -653,8 +638,10 @@
                         <div class="product-details">
                             <span class="product-name">${prodName}</span>
                             <span class="product-price">S/ ${productPrice.toFixed(2)}</span>
-                            ${matrixHTML}
-                            <button class="btn-add-cart" onclick="addToCart(event, '${catIndex}', '${prodId}', '${prodName}', ${productPrice}, '${img1}')">
+                            <select id="size-${prodId}" class="size-selector" ${cat.sizes.length === 0 ? 'disabled' : ''}>
+                                ${sizeOptionsHTML}
+                            </select>
+                            <button class="btn-add-cart" onclick="addToCart(event, '${prodId}', '${prodName}', ${productPrice}, '${img1}')">
                                 🛒 Agregar
                             </button>
                         </div>
@@ -672,7 +659,14 @@
         function loadMore(catIndex) {
             visibleLimits[catIndex] += 8; 
             let cat = categories[catIndex];
-            document.getElementById(`grid-${catIndex}`).innerHTML = generateProductsHTML(catIndex, cat, visibleLimits[catIndex]);
+            let sizeOptionsHTML = '<option value="">Talla</option>';
+            if (cat.sizes.length > 0) {
+                cat.sizes.forEach(size => { sizeOptionsHTML += `<option value="${size}">${size}</option>`; });
+            } else {
+                sizeOptionsHTML = '<option value="Única">Única</option>';
+            }
+            
+            document.getElementById(`grid-${catIndex}`).innerHTML = generateProductsHTML(catIndex, cat, sizeOptionsHTML, visibleLimits[catIndex]);
         }
 
         function toggleCategory(index) {
@@ -696,62 +690,23 @@
             document.getElementById(`track-${prodId}`).style.transform = `translateX(${currentIndexes[prodId] * -25}%)`;
         }
 
-        function addToCart(event, catIndex, id, name, price, img) {
-            let cat = categories[catIndex];
-            let totalQtyForProduct = 0;
-            let currentSelections = [];
-
-            if (cat.sizes.length > 0) {
-                cat.sizes.forEach(size => {
-                    const input = document.getElementById(`qty-${id}-${size}`);
-                    const val = parseInt(input.value) || 0;
-                    if (val > 0) {
-                        totalQtyForProduct += val;
-                        currentSelections.push({ size: size, qty: val });
-                    }
-                });
-
-                if (totalQtyForProduct < 6) {
-                    alert("El pedido mínimo al por mayor es de 6 unidades por producto (puedes combinarlas en diferentes tallas).");
-                    return;
-                }
-
-                currentSelections.forEach(sel => {
-                    const existingItem = cart.find(item => item.id === id && item.size === String(sel.size));
-                    if (existingItem) {
-                        existingItem.qty += sel.qty;
-                    } else {
-                        cart.push({ id, name, price, size: String(sel.size), img, qty: sel.qty });
-                    }
-                });
-
-                // Limpiar casillas tras agregar con éxito
-                cat.sizes.forEach(size => {
-                    const input = document.getElementById(`qty-${id}-${size}`);
-                    if (input) input.value = 0;
-                });
-
-            } else {
-                const input = document.getElementById(`qty-${id}-Única`);
-                const val = parseInt(input.value) || 6;
-                if (val < 6) {
-                    alert("El pedido mínimo es de 6 unidades.");
-                    input.value = 6;
-                    return;
-                }
-                const existingItem = cart.find(item => item.id === id && item.size === "Única");
-                if (existingItem) {
-                    existingItem.qty += val;
-                } else {
-                    cart.push({ id, name, price, size: "Única", img, qty: val });
-                }
-                input.value = 6;
+        function addToCart(event, id, name, price, img) {
+            const sizeSelect = document.getElementById(`size-${id}`);
+            const size = sizeSelect.value;
+            if (!size) {
+                alert("Selecciona una talla.");
+                return;
             }
-
+            const existingItem = cart.find(item => item.id === id && item.size === size);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ id, name, price, size, img, qty: 1 });
+            }
             updateCartBadge();
-            const btn = event.target;
+            const btn = event.currentTarget;
             const originalText = btn.innerHTML;
-            btn.innerHTML = "✅ Agregado";
+            btn.innerHTML = "✅ Listo";
             setTimeout(() => btn.innerHTML = originalText, 1200);
         }
 
@@ -765,7 +720,7 @@
             container.innerHTML = "";
             let total = 0;
             if (cart.length === 0) {
-                container.innerHTML = "<p style='text-align:center; color:#666;'>Tu carrito mayorista está vacío</p>";
+                container.innerHTML = "<p style='text-align:center; color:#666;'>Tu carrito está vacío</p>";
                 document.getElementById('cart-total').innerText = "Total: S/ 0.00";
                 return;
             }
@@ -776,7 +731,7 @@
                     <div class="cart-item">
                         <div class="cart-item-info">
                             <span class="cart-item-title">${item.name}</span>
-                            <span>Talla: ${item.size} | Cant: ${item.qty} unds</span>
+                            <span>Talla: ${item.size} | Cant: ${item.qty}</span>
                             <span style="color:var(--primary); font-weight:bold;">S/ ${itemTotal.toFixed(2)}</span>
                         </div>
                         <button class="cart-item-remove" onclick="removeFromCart(${index})">🗑️</button>
@@ -797,17 +752,17 @@
                 alert("Tu carrito está vacío.");
                 return;
             }
-            let text = "Hola Vieri, quiero realizar el siguiente pedido MAYORISTA:\n\n";
+            let text = "Hola Vieri, quiero realizar el siguiente pedido:\n\n";
             let total = 0;
             cart.forEach(item => {
                 const sub = item.price * item.qty;
                 total += sub;
                 text += `👟 *${item.name}*\n`;
-                text += `Talla: ${item.size} | Cantidad: ${item.qty} unidades\n`;
+                text += `Talla: ${item.size} | Cantidad: ${item.qty}\n`;
                 text += `Subtotal: S/ ${sub.toFixed(2)}\n`;
                 text += `Ref: ${item.img}\n\n`;
             });
-            text += `*TOTAL A PAGAR (MAYORISTA): S/ ${total.toFixed(2)}*`;
+            text += `*TOTAL A PAGAR: S/ ${total.toFixed(2)}*`;
             window.open(`https://wa.me/51920832884?text=${encodeURIComponent(text)}`, '_blank');
         }
 
@@ -822,3 +777,5 @@
     </script>
 </body>
 </html>
+
+```
