@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -643,10 +644,10 @@
                         <div class="carousel" id="carousel-${prodId}">
                             <button class="carousel-btn prev-btn" onclick="moveSlide('${prodId}', -1)">&#10094;</button>
                             <div class="carousel-images" id="track-${prodId}" style="transform: translateX(0%);">
-                                <img src="${img1}" onclick="openZoom('${img1}')">
-                                <img src="${img2}" onclick="openZoom('${img2}')">
-                                <img src="${img3}" onclick="openZoom('${img3}')">
-                                <img src="${img4}" onclick="openZoom('${img4}')">
+                                <img src="${img1}" onclick="openZoom('${img1}')" onerror="this.src='https://picsum.photos/seed/${prodId}1/300/300'">
+                                <img src="${img2}" onclick="openZoom('${img2}')" onerror="this.src='https://picsum.photos/seed/${prodId}2/300/300'">
+                                <img src="${img3}" onclick="openZoom('${img3}')" onerror="this.src='https://picsum.photos/seed/${prodId}3/300/300'">
+                                <img src="${img4}" onclick="openZoom('${img4}')" onerror="this.src='https://picsum.photos/seed/${prodId}4/300/300'">
                             </div>
                             <button class="carousel-btn next-btn" onclick="moveSlide('${prodId}', 1)">&#10095;</button>
                         </div>
@@ -822,3 +823,5 @@
     </script>
 </body>
 </html>
+
+```
